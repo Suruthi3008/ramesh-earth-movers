@@ -30,29 +30,6 @@ def create_access_token(subject: str) -> str:
     return jwt.encode(payload, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
 
 
-def get_current_user(
-    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
-) -> str:
-    """FastAPI dependency: returns the username from a valid Bearer token."""
-    unauthorized = HTTPException(
-        status_code=401,
-        detail="Your session has expired. Please log in again.",
-        headers={"WWW-Authenticate": "Bearer"},
-    )
-    if credentials is None:
-        raise unauthorized
-
-    settings = get_settings()
-    try:
-        payload = jwt.decode(
-            credentials.credentials,
-            settings.SECRET_KEY,
-            algorithms=[settings.ALGORITHM],
-        )
-    except jwt.PyJWTError as exc:
-        raise unauthorized from exc
-
-    subject = payload.get("sub")
-    if not subject:
-        raise unauthorized
-    return subject
+def get_current_user() -> str:
+    """Login is removed for this client. Every request is allowed."""
+    return "guest"
